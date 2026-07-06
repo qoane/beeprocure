@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseEfCore Condition="'$(UseEfCore)' == ''">true</UseEfCore>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(UseEfCore)' == 'true'">
+    <DefineConstants>$(DefineConstants);EFCORE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../BeeProcure.Infrastructure/BeeProcure.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

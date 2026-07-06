@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BeeProcure.Api/BeeProcure.Api.csproj" />
+    <Project Path="src/BeeProcure.Application/BeeProcure.Application.csproj" />
+    <Project Path="src/BeeProcure.Domain/BeeProcure.Domain.csproj" />
+    <Project Path="src/BeeProcure.Infrastructure/BeeProcure.Infrastructure.csproj" />
+  </Folder>
+</Solution>
