@@ -13,6 +13,42 @@ using BeeProcure.Infrastructure.Persistence.EfCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+#if SWAGGER
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(o =>
+{
+    o.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "BeeProcure E-Procurement API",
+        Version = "v1",
+        Description = "Configuration-first e-procurement platform. " +
+            "Role-gated endpoints read the X-Demo-User / X-Demo-Role headers " +
+            "(set them via the padlock button)."
+    });
+    // Let the demo identity headers be set once for all requests.
+    o.AddSecurityDefinition("DemoUser", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    {
+        Name = "X-Demo-User",
+        Type = Microsoft.OpenApi.Models.SecuritySchemeType.ApiKey,
+        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+        Description = "Acting user name, e.g. palesa.k"
+    });
+    o.AddSecurityDefinition("DemoRole", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    {
+        Name = "X-Demo-Role",
+        Type = Microsoft.OpenApi.Models.SecuritySchemeType.ApiKey,
+        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+        Description = "Acting role: LineManager | ProcurementManager | CFO | Administrator | Requester"
+    });
+    o.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+    {
+        { new Microsoft.OpenApi.Models.OpenApiSecurityScheme { Reference = new Microsoft.OpenApi.Models.OpenApiReference
+            { Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme, Id = "DemoUser" } }, Array.Empty<string>() },
+        { new Microsoft.OpenApi.Models.OpenApiSecurityScheme { Reference = new Microsoft.OpenApi.Models.OpenApiReference
+            { Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme, Id = "DemoRole" } }, Array.Empty<string>() }
+    });
+});
+#endif
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHttpClient();
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
@@ -68,6 +104,11 @@ app.Use(async (ctx, next) =>
 });
 
 app.UseCors();
+#if SWAGGER
+app.UseSwagger();
+app.UseSwaggerUI(o => o.DocumentTitle = "BeeProcure API");
+app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+#endif
 app.MapControllers();
 
 using (var scope = app.Services.CreateScope())

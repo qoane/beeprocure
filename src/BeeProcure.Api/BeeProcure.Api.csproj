@@ -4,10 +4,25 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseEfCore Condition="'$(UseEfCore)' == ''">true</UseEfCore>
+    <!-- Swagger UI is on by default; disable with -p:UseSwagger=false in
+         restricted environments (no NuGet access). -->
+    <UseSwagger Condition="'$(UseSwagger)' == ''">true</UseSwagger>
   </PropertyGroup>
   <PropertyGroup Condition="'$(UseEfCore)' == 'true'">
     <DefineConstants>$(DefineConstants);EFCORE</DefineConstants>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(UseSwagger)' == 'true'">
+    <DefineConstants>$(DefineConstants);SWAGGER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UseEfCore)' == 'true'">
+    <!-- Required on the STARTUP project for dotnet-ef tooling (migrations). -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.*">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseSwagger)' == 'true'">
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="*" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../BeeProcure.Infrastructure/BeeProcure.Infrastructure.csproj" />
   </ItemGroup>

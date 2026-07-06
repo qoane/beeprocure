@@ -20,8 +20,10 @@ React client (phase 2), Shesha-style configuration-first design.
 
 ## Run (developer machine, full stack)
 ```bash
-dotnet restore                       # pulls EF Core 10
+dotnet restore                       # pulls EF Core 10 + Swashbuckle
 dotnet run --project src/BeeProcure.Api
+# Browse http://localhost:5000/ -> redirects to Swagger UI (/swagger).
+# Set X-Demo-User / X-Demo-Role for role-gated calls via Swagger's Authorize button.
 # For SQL Server: set Persistence:Provider=SqlServer + ConnectionStrings:Default,
 # then: dotnet ef migrations add Init -p src/BeeProcure.Infrastructure -s src/BeeProcure.Api
 #       dotnet ef database update  -p src/BeeProcure.Infrastructure -s src/BeeProcure.Api
@@ -29,8 +31,8 @@ dotnet run --project src/BeeProcure.Api
 
 ## Run (no NuGet access / instant demo)
 ```bash
-dotnet build -p:UseEfCore=false
-dotnet run --project src/BeeProcure.Api -p:UseEfCore=false --urls http://localhost:5000
+dotnet build -p:UseEfCore=false -p:UseSwagger=false
+dotnet run --project src/BeeProcure.Api -p:UseEfCore=false -p:UseSwagger=false --urls http://localhost:5000
 ./scripts/demo.sh    # drives the full demo storyline end-to-end
 ```
 InMemory mode uses identical repository interfaces — engines and services are byte-for-byte the same code paths as production.
